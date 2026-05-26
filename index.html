@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Hunter AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+
+:root{
+  --bg:#f0f4ff;
+  --card:#ffffff;
+  --border:#e4e9f4;
+  --text:#111827;
+  --muted:#6b7280;
+  --primary:#5b5ef6;
+  --primary-dark:#4547d4;
+  --primary-soft:#eef0ff;
+  --green:#10b981;
+  --green-soft:#d1fae5;
+  --green-dark:#065f46;
+  --red:#ef4444;
+  --red-soft:#fee2e2;
+  --blue:#3b82f6;
+  --blue-soft:#dbeafe;
+  --amber:#f59e0b;
+  --amber-soft:#fef3c7;
+  --amber-dark:#92400e;
+  --purple:#8b5cf6;
+  --purple-soft:#ede9fe;
+  --radius:14px;
+  --nav-h:60px;
+  --bottom-h:64px;
+}
+
+body.dark{
+  --bg:#0f1117;
+  --card:#1a1d27;
+  --border:#2a2d3e;
+  --text:#f1f5f9;
+  --muted:#94a3b8;
+  --primary-soft:#1e1f4e;
+  --green-soft:#022c22;
+  --green-dark:#34d399;
+  --red-soft:#2d0a0a;
+  --blue-soft:#0c1a3a;
+  --amber-soft:#1f1500;
+  --amber-dark:#fbbf24;
+  --purple-soft:#1e1040;
+}
+
+html,body{height:100%;overflow:hidden;font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;transition:background 0.3s,color 0.3s;}
+
+/* ══ LOGIN ══ */
+#loginScreen{
+  position:fixed;inset:0;z-index:999;
+  background:linear-gradient(160deg,#5b5ef6 0%,#8b5cf6 50%,#3b82f6 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 24px;
+}
+.login-logo{font-size:40px;margin-bottom:8px;}
+.login-brand{font-size:28px;font-weight:800;color:#fff;margin-bottom:4px;}
+.login-sub{font-size:14px;color:rgba(255,255,255,0.75);margin-bottom:36px;}
+.login-card{background:#fff;border-radius:20px;padding:28px 24px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,0.2);}
+.login-title{font-size:18px;font-weight:800;margin-bottom:4px;color:#111827;}
+.login-desc{font-size:12px;color:#6b7280;margin-bottom:20px;}
+.form-group{margin-bottom:14px;}
+.form-label{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;display:block;}
+.form-input{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-size:14px;font-family:inherit;outline:none;background:var(--bg);color:var(--text);transition:border-color 0.15s;}
+.form-input:focus{border-color:var(--primary);background:var(--card);}
+.form-error{font-size:11px;color:var(--red);margin-top:5px;display:none;}
+.login-btn{width:100%;padding:13px;border-radius:12px;border:none;background:linear-gradient(135deg,#5b5ef6,#4547d4);color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:6px;box-shadow:0 4px 14px rgba(91,94,246,0.4);transition:transform 0.1s;}
+.login-btn:active{transform:scale(0.97);}
+.login-btn:disabled{opacity:0.6;cursor:not-allowed;}
+.login-tabs{display:flex;background:#f0f4ff;border-radius:10px;padding:4px;margin-bottom:20px;gap:4px;}
+.login-tab{flex:1;padding:8px;border-radius:8px;border:none;background:none;font-size:13px;font-weight:600;font-family:inherit;color:#6b7280;cursor:pointer;transition:all 0.15s;}
+.login-tab.active{background:#fff;color:#5b5ef6;box-shadow:0 1px 4px rgba(0,0,0,0.1);}
+.remember-row{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.remember-row input{accent-color:#5b5ef6;width:15px;height:15px;}
+.remember-row label{font-size:12px;color:#6b7280;cursor:pointer;}
+
+/* ══ TOP NAV ══ */
+.top-nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:100;box-shadow:0 1px 8px rgba(0,0,0,0.06);}
+.nav-logo{font-weight:800;font-size:18px;color:var(--primary);display:flex;align-items:center;gap:6px;}
+.nav-logo em{color:var(--text);font-style:normal;}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.theme-toggle{background:none;border:1.5px solid var(--border);border-radius:20px;padding:5px 10px;cursor:pointer;font-size:14px;color:var(--muted);transition:all 0.2s;display:flex;align-items:center;gap:4px;}
+.theme-toggle:hover{border-color:var(--primary);color:var(--primary);}
+.avatar-wrap{position:relative;}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--purple));display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(91,94,246,0.35);overflow:hidden;}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.profile-dropdown{display:none;position:absolute;top:46px;right:0;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.15);min-width:210px;overflow:hidden;z-index:200;}
+.profile-dropdown.open{display:block;}
+.pd-header{padding:14px 16px;background:var(--primary-soft);border-bottom:1px solid var(--border);}
+.pd-name{font-weight:700;font-size:14px;}
+.pd-email{font-size:11px;color:var(--muted);margin-top:2px;}
+.pd-item{padding:11px 16px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;cursor:pointer;transition:background 0.15s;}
+.pd-item:hover{background:var(--bg);}
+.pd-item.danger{color:var(--red);}
+
+/* ══ BOTTOM NAV ══ */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:var(--bottom-h);background:var(--card);border-top:1px solid var(--border);display:flex;z-index:100;box-shadow:0 -2px 12px rgba(0,0,0,0.06);}
+.bnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border:none;background:none;font-size:10px;font-weight:600;color:var(--muted);font-family:inherit;transition:color 0.15s;padding:8px 4px;}
+.bnav-btn .bicon{font-size:20px;transition:transform 0.2s;}
+.bnav-btn.active{color:var(--primary);}
+.bnav-btn.active .bicon{transform:scale(1.15);}
+.bnav-btn:active .bicon{transform:scale(0.9);}
+
+/* ══ MAIN ══ */
+.app-content{position:fixed;top:var(--nav-h);bottom:var(--bottom-h);left:0;right:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.page{display:none;padding:16px;flex-direction:column;gap:14px;min-height:100%;}
+.page.active{display:flex;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 2px 8px rgba(0,0,0,0.05);}
+.card-header{padding:14px 16px 10px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--border);}
+.card-body{padding:14px 16px;}
+
+/* ══ DASHBOARD ══ */
+.welcome-card{background:linear-gradient(135deg,#5b5ef6 0%,#8b5cf6 100%);border-radius:var(--radius);padding:22px 20px;color:#fff;display:flex;justify-content:space-between;align-items:center;box-shadow:0 6px 20px rgba(91,94,246,0.35);position:relative;overflow:hidden;}
+.welcome-card::before{content:'';position:absolute;top:-30px;right:-20px;width:120px;height:120px;background:rgba(255,255,255,0.08);border-radius:50%;}
+.welcome-card::after{content:'';position:absolute;bottom:-40px;right:40px;width:80px;height:80px;background:rgba(255,255,255,0.05);border-radius:50%;}
+.welcome-card h2{font-size:22px;font-weight:800;margin-top:2px;}
+.welcome-card p{font-size:12px;opacity:0.85;margin-top:4px;}
+.welcome-emoji{font-size:48px;line-height:1;position:relative;z-index:1;}
+.sub-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:0 2px 8px rgba(0,0,0,0.05);}
+.sub-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;background:var(--amber-soft);color:var(--amber-dark);margin-bottom:10px;}
+.sub-badge.pro{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;}
+.progress-wrap{background:#f1f5f9;border-radius:6px;height:7px;overflow:hidden;}
+body.dark .progress-wrap{background:#2a2d3e;}
+.progress-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--primary),var(--purple));}
+.progress-label{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:5px;}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.quick-btn{border:none;border-radius:12px;padding:14px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;font-family:inherit;transition:transform 0.15s;}
+.quick-btn:active{transform:scale(0.93);}
+.qb-green{background:var(--green-soft);color:var(--green-dark);}
+.qb-purple{background:var(--purple-soft);color:#5b21b6;}
+body.dark .qb-purple{color:#c4b5fd;}
+.qb-blue{background:var(--blue-soft);color:#1e40af;}
+body.dark .qb-blue{color:#93c5fd;}
+.qb-amber{background:var(--amber-soft);color:var(--amber-dark);}
+.summary-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+.summary-row:last-child{border-bottom:none;padding-bottom:0;}
+.sr-left{display:flex;align-items:center;gap:10px;}
+.sr-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.sr-label{font-size:11px;color:var(--muted);}
+.sr-val{font-weight:700;font-size:15px;}
+.sr-sub{font-size:10px;color:var(--muted);}
+.text-green{color:var(--green);}
+.text-red{color:var(--red);}
+.sched-item{display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);margin-bottom:8px;}
+.sched-item:last-child{margin-bottom:0;}
+.sched-dot{width:9px;height:9px;border-radius:50%;margin-top:4px;flex-shrink:0;}
+.sched-title{font-weight:600;font-size:13px;}
+.sched-time{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* ══ EMPTY STATE ══ */
+.empty-state{text-align:center;padding:32px 16px;color:var(--muted);}
+.empty-state .empty-icon{font-size:40px;margin-bottom:10px;}
+.empty-state .empty-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:5px;}
+.empty-state .empty-sub{font-size:12px;line-height:1.5;}
+
+/* ══ CHAT ══ */
+#page-chat{padding:0;gap:0;position:relative;}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;padding-bottom:80px;}
+.msg{display:flex;gap:9px;max-width:85%;animation:fadeUp 0.2s ease;}
+.msg.user{align-self:flex-end;flex-direction:row-reverse;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.msg-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;align-self:flex-end;overflow:hidden;}
+.msg-av.ai{background:var(--primary-soft);}
+.msg-av.user{background:linear-gradient(135deg,var(--primary),var(--purple));color:#fff;font-size:11px;font-weight:700;}
+.msg-av img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.msg-bubble{padding:10px 14px;border-radius:16px;font-size:13px;line-height:1.55;}
+.msg.ai .msg-bubble{background:var(--card);border:1px solid var(--border);border-bottom-left-radius:4px;}
+.msg.user .msg-bubble{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;border-bottom-right-radius:4px;}
+.msg-time{font-size:10px;color:var(--muted);margin-top:3px;}
+.msg.user .msg-time{text-align:right;}
+.typing-dots{display:flex;gap:4px;padding:4px 0;}
+.typing-dots span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:dot 1.2s infinite;}
+.typing-dots span:nth-child(2){animation-delay:.2s;}
+.typing-dots span:nth-child(3){animation-delay:.4s;}
+@keyframes dot{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-5px);}}
+.chat-input-bar{position:fixed;bottom:var(--bottom-h);left:0;right:0;background:var(--card);border-top:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:10px;z-index:50;}
+.chat-input{flex:1;border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;font-size:13px;font-family:inherit;outline:none;background:var(--bg);color:var(--text);resize:none;transition:border-color 0.15s;line-height:1.4;}
+.chat-input:focus{border-color:var(--primary);background:var(--card);}
+.send-btn{width:40px;height:40px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:transform 0.1s;box-shadow:0 2px 8px rgba(91,94,246,0.4);flex-shrink:0;}
+.send-btn:active{transform:scale(0.9);}
+.send-btn:disabled{background:var(--border);box-shadow:none;cursor:not-allowed;}
+
+/* ══ FINANCE ══ */
+.fin-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.fin-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:0 2px 8px rgba(0,0,0,0.05);}
+.fin-card.full{grid-column:1/-1;}
+.fin-label{font-size:11px;color:var(--muted);font-weight:600;margin-bottom:5px;display:flex;align-items:center;gap:5px;}
+.fin-val{font-size:20px;font-weight:800;}
+.fin-sub{font-size:11px;color:var(--muted);margin-top:3px;}
+.tx-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);}
+.tx-item:last-child{border-bottom:none;}
+.tx-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.tx-info{flex:1;}
+.tx-name{font-weight:600;font-size:13px;}
+.tx-cat{font-size:11px;color:var(--muted);margin-top:2px;}
+.tx-amount{font-weight:700;font-size:14px;}
+.tx-date{font-size:10px;color:var(--muted);text-align:right;margin-top:2px;}
+.chart-wrap{display:flex;align-items:flex-end;gap:8px;height:100px;margin-top:8px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar{width:100%;border-radius:5px 5px 0 0;min-height:4px;transition:all 0.3s;}
+.bar.income{background:linear-gradient(180deg,#10b981,#059669);}
+.bar.expense{background:linear-gradient(180deg,#ef4444,#dc2626);}
+.bar.today{background:linear-gradient(180deg,var(--primary),var(--primary-dark));}
+.bar-lbl{font-size:9px;color:var(--muted);font-weight:600;}
+
+/* ══ SCHEDULE ══ */
+.sched-big{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,0.05);display:flex;gap:14px;align-items:flex-start;margin-bottom:12px;}
+.sched-big:last-child{margin-bottom:0;}
+.sched-date{min-width:50px;text-align:center;padding:8px;border-radius:10px;background:var(--primary-soft);color:var(--primary);}
+.sched-day-num{font-size:24px;font-weight:800;line-height:1;}
+.sched-mon-txt{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;}
+.sched-info{flex:1;}
+.sched-info-title{font-weight:700;font-size:14px;}
+.sched-info-time{font-size:12px;color:var(--muted);margin-top:4px;}
+.sched-info-desc{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4;}
+.sched-tag{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;align-self:flex-start;flex-shrink:0;}
+
+/* ══ NOTES ══ */
+.notes-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.note-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;border-top:4px solid var(--primary);box-shadow:0 2px 8px rgba(0,0,0,0.05);transition:transform 0.15s;}
+.note-card:active{transform:scale(0.97);}
+.note-title{font-weight:700;font-size:13px;margin-bottom:7px;}
+.note-content{font-size:12px;color:var(--muted);line-height:1.5;}
+.note-date{font-size:10px;color:var(--muted);margin-top:10px;}
+
+/* ══ PRO PAGE ══ */
+.pro-hero{background:linear-gradient(135deg,#f59e0b 0%,#d97706 50%,#b45309 100%);border-radius:var(--radius);padding:28px 20px;color:#fff;text-align:center;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(245,158,11,0.4);}
+.pro-hero::before{content:'';position:absolute;top:-40px;right:-30px;width:150px;height:150px;background:rgba(255,255,255,0.08);border-radius:50%;}
+.pro-crown{font-size:44px;margin-bottom:8px;}
+.pro-title{font-size:24px;font-weight:800;margin-bottom:6px;}
+.pro-sub{font-size:13px;opacity:0.9;}
+.pro-feature-list{display:flex;flex-direction:column;gap:10px;}
+.pro-feature{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;}
+.pro-feature-icon{font-size:24px;width:44px;height:44px;border-radius:12px;background:var(--primary-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pro-feature-name{font-weight:700;font-size:14px;}
+.pro-feature-desc{font-size:12px;color:var(--muted);margin-top:3px;}
+.pro-badge-locked{background:var(--amber-soft);color:var(--amber-dark);font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:auto;flex-shrink:0;}
+body.dark .pro-badge-locked{background:#1f1500;color:#fbbf24;}
+.pro-price-card{background:var(--card);border:2px solid var(--amber);border-radius:var(--radius);padding:20px;text-align:center;}
+.pro-price{font-size:28px;font-weight:800;color:var(--amber);}
+.pro-price span{font-size:14px;font-weight:500;color:var(--muted);}
+.pro-cta{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:12px;padding:14px;width:100%;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(245,158,11,0.4);transition:transform 0.1s;}
+.pro-cta:active{transform:scale(0.97);}
+
+/* ══ PROFILE EDIT ══ */
+.profile-edit-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.05);}
+.avatar-edit-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:20px;}
+.avatar-big{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--purple));display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:700;cursor:pointer;border:3px solid var(--border);overflow:hidden;position:relative;}
+.avatar-big img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.avatar-edit-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;border-radius:50%;opacity:0;transition:opacity 0.2s;}
+.avatar-big:hover .avatar-edit-overlay{opacity:1;}
+.avatar-edit-text{font-size:12px;font-weight:700;color:var(--muted);}
+.avatar-color-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+.avatar-color{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform 0.15s;}
+.avatar-color.selected{border-color:var(--text);transform:scale(1.15);}
+.divider-section{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;padding:4px 0;border-bottom:1px solid var(--border);margin:12px 0 14px;}
+
+/* ══ BUTTONS ══ */
+.btn{display:inline-flex;align-items:center;gap:6px;justify-content:center;padding:10px 16px;border-radius:10px;border:none;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;transition:transform 0.1s;}
+.btn:active{transform:scale(0.95);}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;box-shadow:0 3px 10px rgba(91,94,246,0.35);}
+.btn-full{width:100%;}
+.btn-sm{padding:7px 12px;font-size:12px;}
+.btn-outline{background:none;border:1.5px solid var(--border);color:var(--text);}
+.btn-danger{background:var(--red-soft);color:var(--red);}
+.page-header{margin-bottom:4px;}
+.page-title{font-size:19px;font-weight:800;}
+.page-sub{font-size:12px;color:var(--muted);margin-top:3px;}
+
+/* ══ MODAL ══ */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px);}
+.modal-bg.open{display:flex;}
+.modal{background:var(--card);border-radius:20px 20px 0 0;padding:20px;width:100%;max-height:85vh;overflow-y:auto;animation:slideUp 0.25s ease;}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 16px;}
+.modal-title{font-size:16px;font-weight:800;margin-bottom:14px;}
+.toast{position:fixed;bottom:calc(var(--bottom-h) + 16px);left:50%;transform:translateX(-50%);background:var(--text);color:var(--card);padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:300;animation:toastIn 0.3s ease;white-space:nowrap;}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px);}to{opacity:1;transform:translate(-50%,0);}}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+select.form-input option{background:var(--card);color:var(--text);}
+
+/* ══ PIN SCREEN ══ */
+#pinScreen{
+  position:fixed;inset:0;z-index:998;
+  background:linear-gradient(160deg,#5b5ef6 0%,#8b5cf6 50%,#3b82f6 100%);
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 24px;
+}
+#pinScreen.active{display:flex;}
+.pin-logo{font-size:44px;margin-bottom:6px;}
+.pin-brand{font-size:24px;font-weight:800;color:#fff;margin-bottom:4px;}
+.pin-sub{font-size:13px;color:rgba(255,255,255,0.78);margin-bottom:32px;text-align:center;}
+.pin-card{background:#fff;border-radius:22px;padding:28px 24px;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.22);text-align:center;}
+.pin-title{font-size:17px;font-weight:800;color:#111827;margin-bottom:6px;}
+.pin-desc{font-size:12px;color:#6b7280;margin-bottom:22px;line-height:1.5;}
+.pin-dots{display:flex;justify-content:center;gap:14px;margin-bottom:26px;}
+.pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid #d1d5db;background:transparent;transition:all 0.15s;}
+.pin-dot.filled{background:linear-gradient(135deg,#5b5ef6,#8b5cf6);border-color:#5b5ef6;}
+.pin-dot.error{background:#ef4444;border-color:#ef4444;animation:pinShake 0.35s ease;}
+.pin-numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.pin-key{border:none;background:#f0f4ff;border-radius:14px;padding:16px 10px;font-size:20px;font-weight:700;color:#111827;cursor:pointer;font-family:inherit;transition:transform 0.1s,background 0.15s;}
+.pin-key:active{transform:scale(0.88);background:#e0e7ff;}
+.pin-key.del{background:#fee2e2;color:#ef4444;font-size:16px;}
+.pin-key.del:active{background:#fecaca;}
+.pin-key.empty{background:transparent;cursor:default;}
+.pin-err{font-size:12px;color:#ef4444;font-weight:600;margin-top:12px;min-height:18px;}
+.pin-forgot{font-size:12px;color:#6b7280;margin-top:14px;cursor:pointer;text-decoration:underline;}
+@keyframes pinShake{0%,100%{transform:translateX(0);}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+</style>
+</head>
+<body>
+
+<!-- PIN SCREEN -->
+<div id="pinScreen">
+  <div class="pin-logo">🔐</div>
+  <div class="pin-brand">Hunter AI</div>
+  <div class="pin-sub">Masukkan PIN untuk membuka aplikasi</div>
+  <div class="pin-card">
+    <div class="pin-title" id="pinTitle">Masukkan PIN</div>
+    <div class="pin-desc" id="pinDesc">Masukkan 6 digit PIN kamu untuk melanjutkan</div>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot" id="pd0"></div>
+      <div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div>
+      <div class="pin-dot" id="pd3"></div>
+      <div class="pin-dot" id="pd4"></div>
+      <div class="pin-dot" id="pd5"></div>
+    </div>
+    <div class="pin-numpad">
+      <button class="pin-key" onclick="pinInput('1')">1</button>
+      <button class="pin-key" onclick="pinInput('2')">2</button>
+      <button class="pin-key" onclick="pinInput('3')">3</button>
+      <button class="pin-key" onclick="pinInput('4')">4</button>
+      <button class="pin-key" onclick="pinInput('5')">5</button>
+      <button class="pin-key" onclick="pinInput('6')">6</button>
+      <button class="pin-key" onclick="pinInput('7')">7</button>
+      <button class="pin-key" onclick="pinInput('8')">8</button>
+      <button class="pin-key" onclick="pinInput('9')">9</button>
+      <button class="pin-key empty"></button>
+      <button class="pin-key" onclick="pinInput('0')">0</button>
+      <button class="pin-key del" onclick="pinDelete()">⌫</button>
+    </div>
+    <div class="pin-err" id="pinErr"></div>
+    <div class="pin-forgot" id="pinForgotBtn" onclick="pinForgot()" style="display:none;">Lupa PIN? Masuk ulang dengan akun</div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-logo">🎯</div>
+  <div class="login-brand">Hunter AI</div>
+  <div class="login-sub">Asisten pribadi cerdas kamu</div>
+  <div class="login-card">
+    <div class="login-tabs">
+      <button class="login-tab active" onclick="switchLoginTab('login',this)">Masuk</button>
+      <button class="login-tab" onclick="switchLoginTab('register',this)">Daftar</button>
+    </div>
+    <div id="loginForm">
+      <div class="login-title">Selamat datang kembali 👋</div>
+      <div class="login-desc">Masuk untuk melanjutkan</div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="loginEmail" type="email" placeholder="email@kamu.com" autocomplete="email"><div class="form-error" id="loginEmailErr">Email tidak valid</div></div>
+      <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="loginPass" type="password" placeholder="Password kamu" autocomplete="current-password"><div class="form-error" id="loginPassErr">Password minimal 6 karakter</div></div>
+      <div class="remember-row"><input type="checkbox" id="rememberMe" checked><label for="rememberMe">Ingat saya di perangkat ini</label></div>
+      <button class="login-btn" onclick="doLogin()" id="loginBtn">Masuk →</button>
+      <div class="form-error" id="loginErr" style="text-align:center;margin-top:10px;"></div>
+    </div>
+    <div id="registerForm" style="display:none;">
+      <div class="login-title">Buat akun baru ✨</div>
+      <div class="login-desc">Gratis, cukup email & password</div>
+      <div class="form-group"><label class="form-label">Nama Lengkap</label><input class="form-input" id="regName" type="text" placeholder="Nama kamu" autocomplete="name"><div class="form-error" id="regNameErr">Nama tidak boleh kosong</div></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="regEmail" type="email" placeholder="email@kamu.com" autocomplete="email"><div class="form-error" id="regEmailErr">Email tidak valid</div></div>
+      <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="regPass" type="password" placeholder="Min. 6 karakter" autocomplete="new-password"><div class="form-error" id="regPassErr">Password minimal 6 karakter</div></div>
+      <button class="login-btn" onclick="doRegister()" id="registerBtn">Daftar Sekarang →</button>
+      <div class="form-error" id="regErr" style="text-align:center;margin-top:10px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appShell" style="display:none;">
+
+<div class="top-nav">
+  <div class="nav-logo">🎯 HUNTER <em>AI</em></div>
+  <div class="nav-right">
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+    <div class="avatar-wrap">
+      <div class="avatar" id="navAvatar" onclick="toggleProfileDropdown()">?</div>
+      <div class="profile-dropdown" id="profileDropdown">
+        <div class="pd-header">
+          <div class="pd-name" id="pdName">—</div>
+          <div class="pd-email" id="pdEmail">—</div>
+        </div>
+        <div class="pd-item" onclick="switchTab('profile');toggleProfileDropdown()">✏️ Edit Profil</div>
+        <div class="pd-item" onclick="toggleTheme();toggleProfileDropdown()" id="pdThemeItem">🌙 Mode Gelap</div>
+        <div class="pd-item danger" onclick="doLogout()">🚪 Keluar</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="app-content" id="mainContent">
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page active">
+  <div class="welcome-card">
+    <div>
+      <div style="font-size:12px;opacity:.85;" id="welcomeGreet">Selamat datang 👋</div>
+      <h2 id="welcomeName">—</h2>
+      <p>Apa yang ingin kamu lakukan hari ini?</p>
+    </div>
+    <div class="welcome-emoji">🎯</div>
+  </div>
+
+  <!-- Security Notice -->
+  <div style="background:linear-gradient(135deg,#d1fae5,#a7f3d0);border:1.5px solid #6ee7b7;border-radius:var(--radius);padding:14px 16px;display:flex;align-items:flex-start;gap:12px;">
+    <div style="font-size:22px;flex-shrink:0;margin-top:1px;">🔒</div>
+    <div>
+      <div style="font-size:13px;font-weight:700;color:#065f46;margin-bottom:3px;">Data Kamu 100% Aman & Pribadi</div>
+      <div style="font-size:11px;color:#047857;line-height:1.55;">Semua data (transaksi, jadwal, catatan) tersimpan <strong>hanya di HP kamu sendiri</strong> — tidak dikirim atau disimpan ke server manapun, termasuk pembuat aplikasi ini. Data kamu sepenuhnya milik kamu. 🛡️</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">⚡ Aksi Cepat</div>
+    <div class="card-body">
+      <div class="quick-grid">
+        <button class="quick-btn qb-green" onclick="switchTab('chat')"><span style="font-size:22px;">💬</span>Mulai Chat</button>
+        <button class="quick-btn qb-purple" onclick="openAddTransaction()"><span style="font-size:22px;">💳</span>Transaksi</button>
+        <button class="quick-btn qb-blue" onclick="openAddSchedule()"><span style="font-size:22px;">📅</span>Tambah Jadwal</button>
+        <button class="quick-btn qb-amber" onclick="openAddNote()"><span style="font-size:22px;">📝</span>Catatan Baru</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" style="justify-content:space-between;"><span>💼 Ringkasan Bulan Ini</span><button class="btn btn-sm" style="background:var(--primary-soft);color:var(--primary);border-radius:8px;padding:4px 10px;font-size:11px;" onclick="switchTab('finance')">Lihat Semua</button></div>
+    <div class="card-body" style="padding-top:8px;" id="dashFinance">
+      <div class="empty-state"><div class="empty-icon">💳</div><div class="empty-title">Belum ada transaksi</div><div class="empty-sub">Tambah transaksi pertamamu untuk melihat ringkasan keuangan</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" style="justify-content:space-between;"><span>📅 Jadwal Hari Ini</span><button class="btn btn-sm" style="background:var(--blue-soft);color:#1e40af;border-radius:8px;padding:4px 10px;font-size:11px;" onclick="switchTab('schedule')">Lihat Semua</button></div>
+    <div class="card-body" style="padding-top:10px;" id="dashSchedule">
+      <div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">Belum ada jadwal</div><div class="empty-sub">Tambah jadwal hari ini agar kamu tidak lupa</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div id="page-chat" class="page" style="min-height:calc(100vh - 124px);">
+  <div class="chat-messages" id="chatMessages">
+    <div class="msg ai">
+      <div class="msg-av ai">🎯</div>
+      <div>
+        <div class="msg-bubble" id="chatGreetMsg">Halo! Saya Hunter AI, asisten pribadi kamu. Ada yang bisa saya bantu? 😊</div>
+        <div class="msg-time">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="chat-input-bar">
+    <textarea class="chat-input" id="chatInput" placeholder="Tulis pesan..." rows="1" onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+    <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
+<!-- FINANCE -->
+<div id="page-finance" class="page">
+  <div class="page-header">
+    <div class="page-title">💰 Keuangan</div>
+    <div class="page-sub" id="financeMonth">Mei 2026</div>
+  </div>
+  <div class="fin-cards" id="finSummaryCards">
+    <div class="fin-card"><div class="fin-label">📈 Pemasukan</div><div class="fin-val text-green" id="finIncome">Rp 0</div><div class="fin-sub text-green" id="finIncomeSub">Bulan ini</div></div>
+    <div class="fin-card"><div class="fin-label">📉 Pengeluaran</div><div class="fin-val text-red" id="finExpense">Rp 0</div><div class="fin-sub text-red" id="finExpenseSub">Bulan ini</div></div>
+    <div class="fin-card full"><div class="fin-label">💰 Saldo Bersih</div><div class="fin-val" id="finBalance" style="color:var(--primary)">Rp 0</div><div class="fin-sub" id="finBalanceSub">Mulai tambah transaksi</div></div>
+  </div>
+  <div class="card">
+    <div class="card-header" style="justify-content:space-between;"><span>🧾 Transaksi Terbaru</span><button class="btn btn-sm btn-primary" onclick="openAddTransaction()">+ Tambah</button></div>
+    <div class="card-body" id="txList">
+      <div class="empty-state"><div class="empty-icon">🧾</div><div class="empty-title">Belum ada transaksi</div><div class="empty-sub">Catat pemasukan dan pengeluaranmu di sini</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCHEDULE -->
+<div id="page-schedule" class="page">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+    <div><div class="page-title">📅 Jadwal</div><div class="page-sub">Mei 2026</div></div>
+    <button class="btn btn-primary btn-sm" onclick="openAddSchedule()">+ Jadwal</button>
+  </div>
+  <div id="schedList">
+    <div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">Belum ada jadwal</div><div class="empty-sub">Tambah jadwalmu agar hari lebih terorganisir</div></div>
+  </div>
+</div>
+
+<!-- NOTES -->
+<div id="page-notes" class="page">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+    <div><div class="page-title">📝 Catatan</div><div class="page-sub" id="notesCount">0 catatan tersimpan</div></div>
+    <button class="btn btn-primary btn-sm" onclick="openAddNote()">+ Baru</button>
+  </div>
+  <div class="notes-grid" id="notesList">
+    <div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">📝</div><div class="empty-title">Belum ada catatan</div><div class="empty-sub">Simpan ide, to-do, atau apapun yang penting</div></div>
+  </div>
+</div>
+
+<!-- PROFILE EDIT -->
+<div id="page-profile" class="page">
+  <div class="page-header"><div class="page-title">✏️ Edit Profil</div><div class="page-sub">Kelola akun dan preferensi kamu</div></div>
+  <div class="profile-edit-card">
+    <div class="avatar-edit-wrap">
+      <input type="file" id="avatarInput" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">
+      <input type="file" id="avatarInputCamera" accept="image/*" capture="environment" style="display:none;" onchange="handleAvatarUpload(event)">
+      <div class="avatar-big" id="avatarBig" onclick="openAvatarMenu()">
+        <span id="avatarBigText">?</span>
+        <div class="avatar-edit-overlay">📷</div>
+      </div>
+      <div class="avatar-edit-text">Ketuk untuk ganti foto profil</div>
+      <div class="avatar-color-row" id="avatarColorRow">
+        <div class="avatar-color selected" style="background:linear-gradient(135deg,#5b5ef6,#8b5cf6)" onclick="setAvatarColor('linear-gradient(135deg,#5b5ef6,#8b5cf6)',this)"></div>
+        <div class="avatar-color" style="background:linear-gradient(135deg,#10b981,#059669)" onclick="setAvatarColor('linear-gradient(135deg,#10b981,#059669)',this)"></div>
+        <div class="avatar-color" style="background:linear-gradient(135deg,#ef4444,#dc2626)" onclick="setAvatarColor('linear-gradient(135deg,#ef4444,#dc2626)',this)"></div>
+        <div class="avatar-color" style="background:linear-gradient(135deg,#f59e0b,#d97706)" onclick="setAvatarColor('linear-gradient(135deg,#f59e0b,#d97706)',this)"></div>
+        <div class="avatar-color" style="background:linear-gradient(135deg,#3b82f6,#2563eb)" onclick="setAvatarColor('linear-gradient(135deg,#3b82f6,#2563eb)',this)"></div>
+        <div class="avatar-color" style="background:linear-gradient(135deg,#ec4899,#db2777)" onclick="setAvatarColor('linear-gradient(135deg,#ec4899,#db2777)',this)"></div>
+      </div>
+    </div>
+    <div class="divider-section">Informasi Akun</div>
+    <div class="form-group"><label class="form-label">Nama Lengkap</label><input class="form-input" id="editName" type="text" placeholder="Nama kamu"></div>
+    <div class="form-group"><label class="form-label">Email (tidak bisa diubah)</label><input class="form-input" id="editEmail" type="email" disabled style="opacity:0.6;cursor:not-allowed;"></div>
+    <button class="btn btn-primary btn-full" onclick="saveProfileInfo()" style="margin-bottom:10px;">Simpan Perubahan</button>
+    <div class="divider-section">Ganti Password</div>
+    <div class="form-group"><label class="form-label">Password Lama</label><input class="form-input" id="oldPass" type="password" placeholder="Password sekarang"></div>
+    <div class="form-group"><label class="form-label">Password Baru</label><input class="form-input" id="newPass" type="password" placeholder="Min. 6 karakter"></div>
+    <div class="form-group"><label class="form-label">Konfirmasi Password Baru</label><input class="form-input" id="confirmPass" type="password" placeholder="Ulangi password baru"></div>
+    <button class="btn btn-primary btn-full" onclick="changePassword()" style="margin-bottom:10px;">Ganti Password</button>
+    <div class="divider-section">Preferensi</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;">
+      <div><div style="font-size:13px;font-weight:600;">Mode Tampilan</div><div style="font-size:11px;color:var(--muted);">Pilih tema terang atau gelap</div></div>
+      <button class="theme-toggle" onclick="toggleTheme()" id="profileThemeBtn">🌙 Gelap</button>
+    </div>
+    <div class="divider-section">Keamanan PIN</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;margin-bottom:8px;">
+      <div><div style="font-size:13px;font-weight:600;">🔐 PIN Aplikasi</div><div style="font-size:11px;color:var(--muted);" id="pinStatusText">PIN aktif melindungi akses aplikasi</div></div>
+      <button class="btn btn-sm" style="background:var(--primary-soft);color:var(--primary);font-size:11px;" onclick="startChangePinFlow()">Ubah PIN</button>
+    </div>
+    <div style="margin-top:14px;">
+      <button class="btn btn-danger btn-full" onclick="doLogout()">🚪 Keluar dari Akun</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRO PAGE -->
+
+
+</div><!-- end app-content -->
+
+<div class="bottom-nav">
+  <button class="bnav-btn active" id="btab-dashboard" onclick="switchTab('dashboard')"><span class="bicon">🏠</span>Dashboard</button>
+  <button class="bnav-btn" id="btab-chat" onclick="switchTab('chat')"><span class="bicon">💬</span>Chat</button>
+  <button class="bnav-btn" id="btab-finance" onclick="switchTab('finance')"><span class="bicon">💰</span>Keuangan</button>
+  <button class="bnav-btn" id="btab-schedule" onclick="switchTab('schedule')"><span class="bicon">📅</span>Jadwal</button>
+  <button class="bnav-btn" id="btab-notes" onclick="switchTab('notes')"><span class="bicon">📝</span>Catatan</button>
+</div>
+</div><!-- end appShell -->
+
+<!-- MODAL: Avatar Source Picker -->
+<div class="modal-bg" id="modalAvatarPick" onclick="closeModal('modalAvatarPick')">
+  <div class="modal" onclick="event.stopPropagation()" style="padding-bottom:30px;">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🖼️ Ganti Foto Profil</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <label style="display:block;width:100%;text-align:center;font-size:14px;padding:14px;border-radius:10px;border:1.5px solid var(--border);cursor:pointer;font-weight:600;color:var(--text);background:var(--card);" onclick="closeModal('modalAvatarPick')">
+        📷 Buka Kamera
+        <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleAvatarUpload(event)">
+      </label>
+      <label style="display:block;width:100%;text-align:center;font-size:14px;padding:14px;border-radius:10px;border:1.5px solid var(--border);cursor:pointer;font-weight:600;color:var(--text);background:var(--card);" onclick="closeModal('modalAvatarPick')">
+        🖼️ Pilih dari Galeri
+        <input type="file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">
+      </label>
+      <button class="btn btn-full" style="font-size:14px;padding:14px;background:var(--red-soft);color:var(--red);" onclick="removeAvatarPhoto()">
+        🗑️ Hapus Foto
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add Transaction -->
+<div class="modal-bg" id="modalTx" onclick="closeModal('modalTx')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">💳 Tambah Transaksi</div>
+    <div class="form-group"><label class="form-label">Jenis</label><select class="form-input" id="txType"><option value="pengeluaran">📉 Pengeluaran</option><option value="pemasukan">📈 Pemasukan</option></select></div>
+    <div class="form-group"><label class="form-label">Nama Transaksi</label><input class="form-input" id="txName" placeholder="Contoh: Makan siang..." type="text"></div>
+    <div class="form-group"><label class="form-label">Jumlah (Rp)</label><input class="form-input" id="txAmount" placeholder="Contoh: 150000" type="number"></div>
+    <div class="form-group"><label class="form-label">Kategori</label><select class="form-input" id="txCategory"><option>Makanan & Minuman</option><option>Transportasi</option><option>Belanja</option><option>Tagihan</option><option>Hiburan</option><option>Kesehatan</option><option>Pendapatan</option><option>Lainnya</option></select></div>
+    <button class="btn btn-primary btn-full" onclick="saveTx()">Simpan Transaksi</button>
+  </div>
+</div>
+
+<!-- MODAL: Add Schedule -->
+<div class="modal-bg" id="modalSchedule" onclick="closeModal('modalSchedule')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📅 Tambah Jadwal</div>
+    <div class="form-group"><label class="form-label">Judul Acara</label><input class="form-input" id="schedTitle" placeholder="Contoh: Meeting, Dokter..." type="text"></div>
+    <div class="form-group"><label class="form-label">Tanggal</label><input class="form-input" id="schedDate" type="date"></div>
+    <div class="form-group"><label class="form-label">Waktu</label><input class="form-input" id="schedTime" type="time"></div>
+    <div class="form-group"><label class="form-label">Deskripsi</label><textarea class="form-input" id="schedDesc" placeholder="Detail acara..."></textarea></div>
+    <div class="form-group"><label class="form-label">Kategori</label><select class="form-input" id="schedTag"><option>Kerja</option><option>Bisnis</option><option>Personal</option><option>Internal</option><option>Belajar</option></select></div>
+    <button class="btn btn-primary btn-full" onclick="saveSchedule()">Simpan Jadwal</button>
+  </div>
+</div>
+
+<!-- MODAL: Add Note -->
+<div class="modal-bg" id="modalNote" onclick="closeModal('modalNote')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📝 Catatan Baru</div>
+    <div class="form-group"><label class="form-label">Judul</label><input class="form-input" id="noteTitle" placeholder="Judul catatan..." type="text"></div>
+    <div class="form-group"><label class="form-label">Isi Catatan</label><textarea class="form-input" id="noteContent" placeholder="Tulis catatan kamu..." style="height:120px;"></textarea></div>
+    <button class="btn btn-primary btn-full" onclick="saveNote()">Simpan Catatan</button>
+  </div>
+</div>
+
+<script>
+// ══ STORAGE KEYS ══
+const USERS_KEY = 'hunter_ai_users_v2';
+const SESSION_KEY = 'hunter_ai_session_v2';
+const GLOBAL_THEME_KEY = 'hunter_ai_theme';
+
+// ══ HELPERS ══
+function getUsers() { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); }
+function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+function showErr(id, msg) { const el = document.getElementById(id); el.textContent = msg; el.style.display = 'block'; }
+function hideErr(id) { document.getElementById(id).style.display = 'none'; }
+
+// ══ SESSION ══
+let currentUser = null;
+
+function getActiveSession() {
+  const ls = localStorage.getItem(SESSION_KEY);
+  const ss = sessionStorage.getItem(SESSION_KEY);
+  if (ls) return JSON.parse(ls);
+  if (ss) return JSON.parse(ss);
+  return null;
+}
+function saveSession(user, remember) {
+  const data = JSON.stringify(user);
+  if (remember) localStorage.setItem(SESSION_KEY, data);
+  else sessionStorage.setItem(SESSION_KEY, data);
+}
+function clearSession() {
+  localStorage.removeItem(SESSION_KEY);
+  sessionStorage.removeItem(SESSION_KEY);
+}
+
+// ══ PER-USER DATA ══
+function getUserDataKey(email, type) { return `hunter_ai_data_${email}_${type}`; }
+function getUserData(type) {
+  if (!currentUser) return [];
+  const key = getUserDataKey(currentUser.email, type);
+  return JSON.parse(localStorage.getItem(key) || '[]');
+}
+function saveUserData(type, data) {
+  if (!currentUser) return;
+  const key = getUserDataKey(currentUser.email, type);
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+// ══ LOGIN TABS ══
+function switchLoginTab(tab, btn) {
+  document.querySelectorAll('.login-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+}
+function switchLoginTabDirect(tab) {
+  const tabs = document.querySelectorAll('.login-tab');
+  tabs.forEach((t, i) => t.classList.toggle('active', (tab==='login'&&i===0)||(tab==='register'&&i===1)));
+  document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+}
+
+// ══ REGISTER ══
+function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass = document.getElementById('regPass').value;
+  let ok = true;
+  ['regNameErr','regEmailErr','regPassErr','regErr'].forEach(hideErr);
+  if (!name) { showErr('regNameErr','Nama tidak boleh kosong'); ok=false; }
+  if (!validEmail(email)) { showErr('regEmailErr','Email tidak valid'); ok=false; }
+  if (pass.length < 6) { showErr('regPassErr','Password minimal 6 karakter'); ok=false; }
+  if (!ok) return;
+  const users = getUsers();
+  if (users[email]) { showErr('regErr','Email sudah terdaftar!'); return; }
+  const initials = name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  users[email] = { name, email, pass, initials, avatarColor: 'linear-gradient(135deg,#5b5ef6,#8b5cf6)', avatarImg: null };
+  saveUsers(users);
+  showToastLogin('✅ Akun berhasil dibuat! Silakan masuk.');
+  switchLoginTabDirect('login');
+  document.getElementById('loginEmail').value = email;
+}
+
+// ══ LOGIN ══
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const remember = document.getElementById('rememberMe').checked;
+  let ok = true;
+  ['loginEmailErr','loginPassErr','loginErr'].forEach(hideErr);
+  if (!validEmail(email)) { showErr('loginEmailErr','Email tidak valid'); ok=false; }
+  if (pass.length < 6) { showErr('loginPassErr','Password minimal 6 karakter'); ok=false; }
+  if (!ok) return;
+  const users = getUsers();
+  const user = users[email];
+  if (!user || user.pass !== pass) { showErr('loginErr','Email atau password salah!'); return; }
+  saveSession(user, remember);
+  tryEnterApp(user, true);
+}
+
+// ══ ENTER APP ══
+function enterApp(user) {
+  currentUser = user;
+  updateNavUI(user);
+  const h = new Date().getHours();
+  const greet = h<11?'Selamat pagi 🌅':h<15?'Selamat siang ☀️':h<18?'Selamat sore 🌤️':'Selamat malam 🌙';
+  document.getElementById('welcomeGreet').textContent = greet + ' 👋';
+  document.getElementById('welcomeName').textContent = user.name;
+  document.getElementById('chatGreetMsg').textContent = `Halo ${user.name}! Saya Hunter AI, asisten pribadi kamu. Ada yang bisa saya bantu hari ini? 😊`;
+  currentUserInitials = user.initials;
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appShell').style.display = 'block';
+  // Load user data into UI
+  renderFinanceSummary();
+  renderDashSchedule();
+  renderScheduleList();
+  renderNotesList();
+  renderTxList();
+  // Apply saved theme for this user
+  applyTheme(user.theme || localStorage.getItem(GLOBAL_THEME_KEY) || 'light');
+  document.getElementById('schedDate').value = new Date().toISOString().split('T')[0];
+}
+
+// Called from login / session restore — checks PIN first
+function tryEnterApp(user, fromLogin) {
+  const savedPin = getUserPin(user.email);
+  if (savedPin) {
+    // Has PIN: show PIN screen
+    document.getElementById('loginScreen').style.display = 'none';
+    showPinScreen(user, 'enter');
+  } else if (fromLogin) {
+    // First time: set up PIN
+    document.getElementById('loginScreen').style.display = 'none';
+    pinPendingUser = user;
+    showPinScreen(user, 'setup-new');
+  } else {
+    // Session restore but no PIN (legacy / reset): go straight in and set PIN
+    document.getElementById('loginScreen').style.display = 'none';
+    pinPendingUser = user;
+    showPinScreen(user, 'setup-new');
+  }
+}
+
+function updateNavUI(user) {
+  if (!user) return;
+  const navAv = document.getElementById('navAvatar');
+  if (navAv) {
+    if (user.avatarImg) {
+      navAv.innerHTML = `<img src="${user.avatarImg}" alt="avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+    } else {
+      navAv.style.background = user.avatarColor || 'linear-gradient(135deg,#5b5ef6,#8b5cf6)';
+      navAv.textContent = user.initials;
+    }
+  }
+  const pdN = document.getElementById('pdName'); if (pdN) pdN.textContent = user.name;
+  const pdE = document.getElementById('pdEmail'); if (pdE) pdE.textContent = user.email;
+  const en = document.getElementById('editName'); if (en) en.value = user.name;
+  const ee = document.getElementById('editEmail'); if (ee) ee.value = user.email;
+  const avatarBig = document.getElementById('avatarBig');
+  if (avatarBig) {
+    if (user.avatarImg) {
+      const txt = document.getElementById('avatarBigText');
+      if (txt) txt.style.display = 'none';
+      let img = document.getElementById('avatarBigImg');
+      if (!img) {
+        img = document.createElement('img');
+        img.id = 'avatarBigImg';
+        img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;position:absolute;top:0;left:0;';
+        avatarBig.insertBefore(img, avatarBig.firstChild);
+      }
+      img.src = user.avatarImg;
+    } else {
+      avatarBig.style.background = user.avatarColor || 'linear-gradient(135deg,#5b5ef6,#8b5cf6)';
+      const txt = document.getElementById('avatarBigText');
+      if (txt) { txt.style.display = ''; txt.textContent = user.initials; }
+      const img = document.getElementById('avatarBigImg');
+      if (img) img.remove();
+    }
+  }
+}
+
+function doLogout() {
+  currentUser = null;
+  clearSession();
+  document.getElementById('profileDropdown').classList.remove('open');
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('pinScreen').classList.remove('active');
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginPass').value = '';
+  hideErr('loginErr');
+  showToastLogin('👋 Berhasil keluar. Sampai jumpa!');
+}
+
+function toggleProfileDropdown() {
+  document.getElementById('profileDropdown').classList.toggle('open');
+}
+document.addEventListener('click', function(e) {
+  const dd = document.getElementById('profileDropdown');
+  const av = document.getElementById('navAvatar');
+  if (dd && !dd.contains(e.target) && !av.contains(e.target)) dd.classList.remove('open');
+});
+
+// ══ THEME ══
+function applyTheme(theme) {
+  const isDark = theme === 'dark';
+  document.body.classList.toggle('dark', isDark);
+  try { const btn = document.getElementById('themeBtn'); if (btn) btn.textContent = isDark ? '☀️' : '🌙'; } catch(e){}
+  try { const pbtn = document.getElementById('profileThemeBtn'); if (pbtn) pbtn.textContent = isDark ? '☀️ Terang' : '🌙 Gelap'; } catch(e){}
+  try { const pdItem = document.getElementById('pdThemeItem'); if (pdItem) pdItem.textContent = isDark ? '☀️ Mode Terang' : '🌙 Mode Gelap'; } catch(e){}
+  localStorage.setItem(GLOBAL_THEME_KEY, theme);
+  if (currentUser) {
+    try {
+      const users = getUsers();
+      users[currentUser.email].theme = theme;
+      saveUsers(users);
+      currentUser.theme = theme;
+    } catch(e){}
+  }
+}
+function toggleTheme() {
+  const isDark = document.body.classList.contains('dark');
+  applyTheme(isDark ? 'light' : 'dark');
+}
+
+// ══ PROFILE EDIT ══
+function openAvatarMenu() {
+  openModal('modalAvatarPick');
+}
+
+function removeAvatarPhoto() {
+  closeModal('modalAvatarPick');
+  const users = getUsers();
+  users[currentUser.email].avatarImg = null;
+  saveUsers(users);
+  currentUser.avatarImg = null;
+  updateNavUI(currentUser);
+  showToast('✅ Foto profil dihapus!');
+}
+
+function handleAvatarUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { showToast('⚠️ Ukuran gambar max 2MB'); return; }
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = ev.target.result;
+    const users = getUsers();
+    users[currentUser.email].avatarImg = img;
+    saveUsers(users);
+    currentUser.avatarImg = img;
+    updateNavUI(currentUser);
+    // update chat bubbles
+    document.querySelectorAll('.msg.user .msg-av img').forEach(el => el.src = img);
+    showToast('✅ Foto profil diperbarui!');
+  };
+  reader.readAsDataURL(file);
+}
+
+function setAvatarColor(color, el) {
+  document.querySelectorAll('.avatar-color').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const users = getUsers();
+  users[currentUser.email].avatarColor = color;
+  users[currentUser.email].avatarImg = null;
+  saveUsers(users);
+  currentUser.avatarColor = color;
+  currentUser.avatarImg = null;
+  updateNavUI(currentUser);
+  showToast('✅ Warna avatar diperbarui!');
+}
+
+function saveProfileInfo() {
+  const name = document.getElementById('editName').value.trim();
+  if (!name) { showToast('⚠️ Nama tidak boleh kosong'); return; }
+  const users = getUsers();
+  const initials = name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  users[currentUser.email].name = name;
+  users[currentUser.email].initials = initials;
+  saveUsers(users);
+  currentUser.name = name;
+  currentUser.initials = initials;
+  // Update session
+  const ls = localStorage.getItem(SESSION_KEY);
+  if (ls) saveSession(currentUser, true);
+  else sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+  updateNavUI(currentUser);
+  document.getElementById('welcomeName').textContent = name;
+  currentUserInitials = initials;
+  showToast('✅ Profil berhasil disimpan!');
+}
+
+function changePassword() {
+  const old = document.getElementById('oldPass').value;
+  const nw = document.getElementById('newPass').value;
+  const cf = document.getElementById('confirmPass').value;
+  if (!old || !nw || !cf) { showToast('⚠️ Semua kolom harus diisi'); return; }
+  const users = getUsers();
+  if (users[currentUser.email].pass !== old) { showToast('❌ Password lama salah'); return; }
+  if (nw.length < 6) { showToast('⚠️ Password baru min. 6 karakter'); return; }
+  if (nw !== cf) { showToast('❌ Konfirmasi password tidak cocok'); return; }
+  users[currentUser.email].pass = nw;
+  saveUsers(users);
+  currentUser.pass = nw;
+  document.getElementById('oldPass').value = '';
+  document.getElementById('newPass').value = '';
+  document.getElementById('confirmPass').value = '';
+  showToast('✅ Password berhasil diubah!');
+}
+
+// ══ NAVIGATION ══
+const BOTTOM_PAGES = ['dashboard','chat','finance','schedule','notes'];
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  const btab = document.getElementById('btab-' + tab);
+  if (btab) btab.classList.add('active');
+  document.getElementById('mainContent').scrollTop = 0;
+  if (tab === 'profile') updateNavUI(currentUser);
+}
+
+// ══ RENDER HELPERS ══
+function fmtRp(n) { return 'Rp ' + Math.abs(n).toLocaleString('id-ID'); }
+function todayStr() { return new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short'}); }
+function todayNum() { return new Date().getDate(); }
+function todayMonStr() { return new Date().toLocaleDateString('id-ID',{month:'short'}).replace('.',''); }
+
+// Finance summary
+function calcFinance() {
+  const txs = getUserData('transactions');
+  let income = 0, expense = 0;
+  txs.forEach(t => { if(t.type==='pemasukan') income+=t.amount; else expense+=t.amount; });
+  return { income, expense, balance: income - expense };
+}
+
+function renderFinanceSummary() {
+  const { income, expense, balance } = calcFinance();
+  document.getElementById('finIncome').textContent = fmtRp(income);
+  document.getElementById('finExpense').textContent = fmtRp(expense);
+  document.getElementById('finBalance').textContent = fmtRp(balance);
+  document.getElementById('finBalanceSub').textContent = balance >= 0 ? 'Surplus bulan ini 🎉' : 'Defisit bulan ini ⚠️';
+  document.getElementById('finBalance').style.color = balance >= 0 ? 'var(--primary)' : 'var(--red)';
+  // Dashboard finance summary
+  const df = document.getElementById('dashFinance');
+  if (income === 0 && expense === 0) {
+    df.innerHTML = '<div class="empty-state"><div class="empty-icon">💳</div><div class="empty-title">Belum ada transaksi</div><div class="empty-sub">Tambah transaksi pertamamu untuk melihat ringkasan keuangan</div></div>';
+  } else {
+    df.innerHTML = `
+      <div class="summary-row"><div class="sr-left"><div class="sr-icon" style="background:var(--green-soft);">📈</div><div><div class="sr-label">Pemasukan</div><div class="sr-val text-green">${fmtRp(income)}</div></div></div></div>
+      <div class="summary-row"><div class="sr-left"><div class="sr-icon" style="background:var(--red-soft);">📉</div><div><div class="sr-label">Pengeluaran</div><div class="sr-val text-red">${fmtRp(expense)}</div></div></div></div>
+      <div class="summary-row"><div class="sr-left"><div class="sr-icon" style="background:var(--primary-soft);">💰</div><div><div class="sr-label">Saldo Bersih</div><div class="sr-val" style="color:var(--primary)">${fmtRp(balance)}</div></div></div></div>`;
+  }
+}
+
+function renderTxList() {
+  const txs = getUserData('transactions');
+  const container = document.getElementById('txList');
+  if (txs.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">🧾</div><div class="empty-title">Belum ada transaksi</div><div class="empty-sub">Catat pemasukan dan pengeluaranmu di sini</div></div>';
+    return;
+  }
+  const icons = {'Makanan & Minuman':'🍽️','Transportasi':'🚗','Belanja':'🛒','Tagihan':'⚡','Hiburan':'🎬','Kesehatan':'❤️','Pendapatan':'💼','Lainnya':'📌'};
+  container.innerHTML = [...txs].reverse().slice(0,20).map(t => {
+    const isIncome = t.type === 'pemasukan';
+    const icon = icons[t.category] || '📌';
+    const bg = isIncome ? 'green-soft' : 'red-soft';
+    const cls = isIncome ? 'text-green' : 'text-red';
+    const prefix = isIncome ? '+' : '-';
+    return `<div class="tx-item"><div class="tx-icon" style="background:var(--${bg});">${icon}</div><div class="tx-info"><div class="tx-name">${t.name}</div><div class="tx-cat">${t.category}</div></div><div><div class="tx-amount ${cls}">${prefix}${fmtRp(t.amount)}</div><div class="tx-date">${t.date}</div></div></div>`;
+  }).join('');
+}
+
+function renderScheduleList() {
+  const scheds = getUserData('schedules');
+  const container = document.getElementById('schedList');
+  if (scheds.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">Belum ada jadwal</div><div class="empty-sub">Tambah jadwalmu agar hari lebih terorganisir</div></div>';
+    return;
+  }
+  const tagColors = {Kerja:['blue-soft','#1e40af'],Bisnis:['green-soft','var(--green-dark)'],Personal:['amber-soft','var(--amber-dark)'],Internal:['purple-soft','#5b21b6'],Belajar:['primary-soft','var(--primary)']};
+  container.innerHTML = [...scheds].reverse().map(s => {
+    const [bg, col] = tagColors[s.tag] || ['primary-soft','var(--primary)'];
+    return `<div class="sched-big"><div class="sched-date"><div class="sched-day-num">${s.day}</div><div class="sched-mon-txt">${s.mon}</div></div><div class="sched-info"><div class="sched-info-title">${s.title}</div><div class="sched-info-time">🕐 ${s.time||'--:--'}</div>${s.desc?`<div class="sched-info-desc">${s.desc}</div>`:''}</div><div class="sched-tag" style="background:var(--${bg});color:${col};">${s.tag}</div></div>`;
+  }).join('');
+}
+
+function renderDashSchedule() {
+  const scheds = getUserData('schedules');
+  const container = document.getElementById('dashSchedule');
+  if (scheds.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">Belum ada jadwal</div><div class="empty-sub">Tambah jadwal hari ini agar kamu tidak lupa</div></div>';
+    return;
+  }
+  const colors = ['#3b82f6','#10b981','#8b5cf6','#f59e0b','#ef4444'];
+  container.innerHTML = [...scheds].slice(-3).reverse().map((s,i) => `
+    <div class="sched-item">
+      <div class="sched-dot" style="background:${colors[i%colors.length]};"></div>
+      <div><div class="sched-title">${s.title}</div><div class="sched-time">🕐 ${s.time||'--:--'} · ${s.tag}</div></div>
+    </div>`).join('');
+}
+
+function renderNotesList() {
+  const notes = getUserData('notes');
+  const container = document.getElementById('notesList');
+  document.getElementById('notesCount').textContent = `${notes.length} catatan tersimpan`;
+  if (notes.length === 0) {
+    container.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">📝</div><div class="empty-title">Belum ada catatan</div><div class="empty-sub">Simpan ide, to-do, atau apapun yang penting</div></div>';
+    return;
+  }
+  const noteColors = ['var(--primary)','var(--green)','var(--amber)','var(--purple)','var(--red)','var(--blue)'];
+  container.innerHTML = [...notes].reverse().map((n,i) => `
+    <div class="note-card" style="border-top-color:${noteColors[i%noteColors.length]};">
+      <div class="note-title">${n.title}</div>
+      <div class="note-content">${n.content||'Tidak ada isi.'}</div>
+      <div class="note-date">${n.date}</div>
+    </div>`).join('');
+}
+
+// ══ SAVE TRANSACTION ══
+function saveTx() {
+  const name = document.getElementById('txName').value.trim();
+  const amount = document.getElementById('txAmount').value.trim();
+  const type = document.getElementById('txType').value;
+  const category = document.getElementById('txCategory').value;
+  if (!name || !amount) { showToast('⚠️ Isi nama dan jumlah!'); return; }
+  const txs = getUserData('transactions');
+  txs.push({ name, amount: parseInt(amount), type, category, date: todayStr() });
+  saveUserData('transactions', txs);
+  document.getElementById('txName').value = '';
+  document.getElementById('txAmount').value = '';
+  closeModal('modalTx');
+  renderTxList();
+  renderFinanceSummary();
+  showToast('✅ Transaksi disimpan!');
+}
+
+// ══ SAVE SCHEDULE ══
+function saveSchedule() {
+  const title = document.getElementById('schedTitle').value.trim();
+  const date = document.getElementById('schedDate').value;
+  const time = document.getElementById('schedTime').value;
+  const desc = document.getElementById('schedDesc').value.trim();
+  const tag = document.getElementById('schedTag').value;
+  if (!title || !date) { showToast('⚠️ Isi judul dan tanggal!'); return; }
+  const d = new Date(date);
+  const scheds = getUserData('schedules');
+  scheds.push({ title, day: d.getDate(), mon: d.toLocaleDateString('id-ID',{month:'short'}).replace('.',''), time, desc, tag, date });
+  saveUserData('schedules', scheds);
+  document.getElementById('schedTitle').value = '';
+  document.getElementById('schedDate').value = '';
+  document.getElementById('schedTime').value = '';
+  document.getElementById('schedDesc').value = '';
+  closeModal('modalSchedule');
+  renderScheduleList();
+  renderDashSchedule();
+  showToast('✅ Jadwal disimpan!');
+}
+
+// ══ SAVE NOTE ══
+function saveNote() {
+  const title = document.getElementById('noteTitle').value.trim();
+  const content = document.getElementById('noteContent').value.trim();
+  if (!title) { showToast('⚠️ Isi judul catatan!'); return; }
+  const notes = getUserData('notes');
+  notes.push({ title, content, date: new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) });
+  saveUserData('notes', notes);
+  document.getElementById('noteTitle').value = '';
+  document.getElementById('noteContent').value = '';
+  closeModal('modalNote');
+  renderNotesList();
+  showToast('✅ Catatan disimpan!');
+}
+
+// ══ MODAL ══
+function openAddTransaction() { openModal('modalTx'); }
+function openAddSchedule() { openModal('modalSchedule'); }
+function openAddNote() { openModal('modalNote'); }
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ══ CHAT ══
+let isSending = false;
+let currentUserInitials = 'U';
+
+function autoResize(el) { el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,100)+'px'; }
+function handleChatKey(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();} }
+function getNow() { const d=new Date(); return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0'); }
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text || isSending) return;
+  isSending = true;
+  document.getElementById('sendBtn').disabled = true;
+  input.value = '';
+  input.style.height = 'auto';
+  addBubble('user', text);
+  const typingId = 'typing-'+Date.now();
+  document.getElementById('chatMessages').insertAdjacentHTML('beforeend',
+    `<div class="msg ai" id="${typingId}"><div class="msg-av ai">🎯</div><div><div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div></div></div>`);
+  scrollChat();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,
+        system:'Kamu adalah Hunter AI, asisten pribadi cerdas berbahasa Indonesia. Kamu membantu pengguna dengan manajemen keuangan, jadwal, catatan, dan produktivitas. Jawab dengan ramah, singkat, dan informatif. Gunakan emoji secukupnya.',
+        messages:[{role:'user',content:text}]})
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'Maaf, terjadi kesalahan. Silakan coba lagi.';
+    document.getElementById(typingId)?.remove();
+    addBubble('ai', reply);
+  } catch(e) {
+    document.getElementById(typingId)?.remove();
+    addBubble('ai','Koneksi bermasalah. Pastikan internet kamu stabil ya! 😊');
+  }
+  isSending = false;
+  document.getElementById('sendBtn').disabled = false;
+  input.focus();
+}
+
+function addBubble(type, text) {
+  const isUser = type === 'user';
+  let avHTML;
+  if (isUser && currentUser?.avatarImg) {
+    avHTML = `<img src="${currentUser.avatarImg}" alt="avatar">`;
+  } else if (isUser) {
+    avHTML = currentUserInitials;
+  } else {
+    avHTML = '🎯';
+  }
+  const html = `<div class="msg ${type}"><div class="msg-av ${type}">${avHTML}</div><div><div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div><div class="msg-time">${getNow()}</div></div></div>`;
+  document.getElementById('chatMessages').insertAdjacentHTML('beforeend', html);
+  scrollChat();
+}
+function scrollChat() { const el=document.getElementById('chatMessages'); el.scrollTop=el.scrollHeight; }
+
+// ══ TOAST ══
+let toastTimer;
+function showToast(msg) {
+  clearTimeout(toastTimer);
+  document.querySelector('.toast')?.remove();
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg;
+  document.body.appendChild(el);
+  toastTimer = setTimeout(()=>el.remove(),2500);
+}
+function showToastLogin(msg) {
+  const el = document.createElement('div');
+  el.style.cssText='position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:9999;white-space:nowrap;font-family:Plus Jakarta Sans,sans-serif;';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),3000);
+}
+
+// ══ PIN SYSTEM ══
+const PIN_KEY_PREFIX = 'hunter_ai_pin_';
+let pinBuffer = '';
+let pinMode = 'enter'; // 'enter' | 'setup-new' | 'setup-confirm' | 'change-old' | 'change-new' | 'change-confirm'
+let pinNewTemp = '';
+let pinPendingUser = null;
+
+function getPinKey(email) { return PIN_KEY_PREFIX + email; }
+function getUserPin(email) { return localStorage.getItem(getPinKey(email)); }
+function setUserPin(email, pin) { localStorage.setItem(getPinKey(email), pin); }
+
+function updatePinDots(count, error) {
+  for (let i = 0; i < 6; i++) {
+    const dot = document.getElementById('pd' + i);
+    dot.className = 'pin-dot';
+    if (error) dot.classList.add(i < count ? 'error' : '');
+    else if (i < count) dot.classList.add('filled');
+  }
+}
+
+function pinInput(digit) {
+  if (pinBuffer.length >= 6) return;
+  pinBuffer += digit;
+  document.getElementById('pinErr').textContent = '';
+  updatePinDots(pinBuffer.length, false);
+  if (pinBuffer.length === 6) {
+    setTimeout(() => processPinEntry(), 180);
+  }
+}
+
+function pinDelete() {
+  if (pinBuffer.length === 0) return;
+  pinBuffer = pinBuffer.slice(0, -1);
+  updatePinDots(pinBuffer.length, false);
+  document.getElementById('pinErr').textContent = '';
+}
+
+function showPinError(msg) {
+  updatePinDots(pinBuffer.length, true);
+  document.getElementById('pinErr').textContent = msg;
+  setTimeout(() => {
+    pinBuffer = '';
+    updatePinDots(0, false);
+    document.getElementById('pinErr').textContent = '';
+  }, 700);
+}
+
+function processPinEntry() {
+  const entered = pinBuffer;
+  pinBuffer = '';
+
+  if (pinMode === 'enter') {
+    const savedPin = getUserPin(pinPendingUser.email);
+    if (entered === savedPin) {
+      hidePinScreen();
+      enterApp(pinPendingUser);
+    } else {
+      showPinError('PIN salah, coba lagi');
+    }
+
+  } else if (pinMode === 'setup-new') {
+    pinNewTemp = entered;
+    pinMode = 'setup-confirm';
+    updatePinDots(0, false);
+    document.getElementById('pinTitle').textContent = 'Konfirmasi PIN';
+    document.getElementById('pinDesc').textContent = 'Masukkan kembali PIN yang sama untuk konfirmasi';
+
+  } else if (pinMode === 'setup-confirm') {
+    if (entered === pinNewTemp) {
+      setUserPin(pinPendingUser.email, entered);
+      hidePinScreen();
+      enterApp(pinPendingUser);
+    } else {
+      pinNewTemp = '';
+      pinMode = 'setup-new';
+      showPinError('PIN tidak cocok, buat PIN baru');
+      setTimeout(() => {
+        document.getElementById('pinTitle').textContent = 'Buat PIN Baru';
+        document.getElementById('pinDesc').textContent = 'Buat PIN 6 digit untuk keamanan aplikasi kamu';
+      }, 750);
+    }
+
+  } else if (pinMode === 'change-old') {
+    const savedPin = getUserPin(currentUser.email);
+    if (entered === savedPin) {
+      pinMode = 'change-new';
+      updatePinDots(0, false);
+      document.getElementById('pinTitle').textContent = 'PIN Baru';
+      document.getElementById('pinDesc').textContent = 'Masukkan PIN baru 6 digit';
+      document.getElementById('pinForgotBtn').style.display = 'none';
+    } else {
+      showPinError('PIN lama salah');
+    }
+
+  } else if (pinMode === 'change-new') {
+    pinNewTemp = entered;
+    pinMode = 'change-confirm';
+    updatePinDots(0, false);
+    document.getElementById('pinTitle').textContent = 'Konfirmasi PIN Baru';
+    document.getElementById('pinDesc').textContent = 'Masukkan kembali PIN baru kamu';
+
+  } else if (pinMode === 'change-confirm') {
+    if (entered === pinNewTemp) {
+      setUserPin(currentUser.email, entered);
+      hidePinScreen();
+      showToast('✅ PIN berhasil diubah!');
+    } else {
+      pinNewTemp = '';
+      pinMode = 'change-new';
+      showPinError('PIN tidak cocok, ulangi PIN baru');
+      setTimeout(() => {
+        document.getElementById('pinTitle').textContent = 'PIN Baru';
+        document.getElementById('pinDesc').textContent = 'Masukkan PIN baru 6 digit';
+      }, 750);
+    }
+  }
+}
+
+function showPinScreen(user, mode) {
+  pinPendingUser = user;
+  pinMode = mode;
+  pinBuffer = '';
+  pinNewTemp = '';
+  updatePinDots(0, false);
+  document.getElementById('pinErr').textContent = '';
+
+  if (mode === 'enter') {
+    document.getElementById('pinTitle').textContent = 'Masukkan PIN';
+    document.getElementById('pinDesc').textContent = 'Masukkan 6 digit PIN kamu untuk melanjutkan';
+    document.getElementById('pinForgotBtn').style.display = 'block';
+  } else if (mode === 'setup-new') {
+    document.getElementById('pinTitle').textContent = 'Buat PIN Baru';
+    document.getElementById('pinDesc').textContent = 'Buat PIN 6 digit untuk keamanan aplikasi kamu';
+    document.getElementById('pinForgotBtn').style.display = 'none';
+  } else if (mode === 'change-old') {
+    document.getElementById('pinTitle').textContent = 'Masukkan PIN Lama';
+    document.getElementById('pinDesc').textContent = 'Masukkan PIN lama kamu untuk verifikasi';
+    document.getElementById('pinForgotBtn').style.display = 'block';
+  }
+
+  document.getElementById('pinScreen').classList.add('active');
+}
+
+function hidePinScreen() {
+  document.getElementById('pinScreen').classList.remove('active');
+  pinBuffer = '';
+  pinNewTemp = '';
+}
+
+function pinForgot() {
+  if (pinMode === 'enter') {
+    // Force logout so user can re-login with password
+    hidePinScreen();
+    pinPendingUser = null;
+    currentUser = null;
+    clearSession();
+    document.getElementById('appShell').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('loginPass').value = '';
+    hideErr('loginErr');
+    showToastLogin('🔑 Silakan masuk kembali dengan email & password');
+  } else if (pinMode === 'change-old') {
+    hidePinScreen();
+  }
+}
+
+function startChangePinFlow() {
+  showPinScreen(currentUser, 'change-old');
+}
+
+// ══ INIT ══
+window.addEventListener('load', function() {
+  const session = getActiveSession();
+  if (session) tryEnterApp(session, false);
+  else {
+    // Apply saved theme on login screen too
+    const savedTheme = localStorage.getItem(GLOBAL_THEME_KEY);
+    if (savedTheme === 'dark') document.body.classList.add('dark');
+  }
+  document.getElementById('schedDate').value = new Date().toISOString().split('T')[0];
+});
+document.getElementById('loginPass').addEventListener('keydown', e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('regPass').addEventListener('keydown', e=>{if(e.key==='Enter')doRegister();});
+</script>
+</body>
+</html>
